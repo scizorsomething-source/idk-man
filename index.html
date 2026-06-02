@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gamer's Journal - Portal Informasi Pokemon & Touhou</title>
+    <!-- Kita pakai Tailwind CSS CDN biar styling-nya instan dan super modern! -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts untuk font gaming yang tajam dan nyaman dibaca -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700;800&family=Press+Start+2P&display=swap" rel="stylesheet">
+    <!-- Lucide Icons untuk ikon-ikon kece -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <script>
+        // Konfigurasi Tailwind biar kita punya warna tema ala gamer (merah-ungu-hitam futuristik)
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        pixel: ['"Press Start 2P"', 'monospace'],
+                    },
+                    colors: {
+                        brand: {
+                            dark: '#0f172a',    // Hitam Slate pekat
+                            card: '#1e293b',    // Abu-abu gelap untuk kartu
+                            primary: '#ff3e3e', // Merah membara ala Pokemon & Touhou
+                            secondary: '#a855f7', // Ungu mistis ala Touhou
+                            accent: '#3b82f6'   // Biru elektrik
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Efek custom sedikit biar tampilan makin berdimensi */
+        .glow-hover:hover {
+            box-shadow: 0 0 15px rgba(255, 62, 62, 0.4);
+        }
+        .glow-hover-purple:hover {
+            box-shadow: 0 0 15px rgba(168, 85, 247, 0.4);
+        }
+    </style>
+</head>
+<body class="bg-brand-dark text-slate-100 font-sans min-h-screen flex flex-col selection:bg-brand-primary selection:text-white">
+
+    <!-- ==================== 1. NAVIGASI UTAMA ==================== -->
+    <!-- Navigasi ini didesain sticky (menempel di atas) agar memudahkan navigasi pembaca -->
+    <header class="sticky top-0 z-50 bg-brand-dark/95 backdrop-blur-md border-b border-slate-800 transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                
+                <!-- Logo Portal dengan sentuhan Pixel retro -->
+                <div class="flex items-center space-x-3 cursor-pointer group" onclick="filterCategory('all')">
+                    <div class="bg-brand-primary p-2 rounded-lg text-white transform group-hover:rotate-12 transition-transform">
+                        <i data-lucide="gamepad-2" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <span class="font-pixel text-xs tracking-widest text-brand-primary block">PORTAL</span>
+                        <span class="font-extrabold text-xl tracking-tight bg-gradient-to-r from-white via-slate-100 to-brand-secondary bg-clip-text text-transparent">GG_JOURNAL</span>
+                    </div>
+                </div>
+
+                <!-- Menu Kategori untuk Desktop -->
+                <nav class="hidden md:flex space-x-1 lg:space-x-4">
+                    <button onclick="filterCategory('all')" id="btn-all" class="nav-btn px-4 py-2 rounded-full text-sm font-semibold text-white bg-brand-primary/20 border border-brand-primary/30 transition-all">
+                        Semua Game
+                    </button>
+                    <button onclick="filterCategory('berita')" id="btn-berita" class="nav-btn px-4 py-2 rounded-full text-sm font-semibold text-slate-400 hover:text-white hover:bg-slate-800 transition-all">
+                        Berita Utama
+                    </button>
+                    <button onclick="filterCategory('opini')" id="btn-opini" class="nav-btn px-4 py-2 rounded-full text-sm font-semibold text-slate-400 hover:text-white hover:bg-slate-800 transition-all">
+                        Opini Saya
+                    </button>
+                    <button onclick="filterCategory('prestasi')" id="btn-prestasi" class="nav-btn px-4 py-2 rounded-full text-sm font-semibold text-slate-400 hover:text-white hover:bg-slate-800 transition-all">
+                        Prestasi Game
+                    </button>
+                    <button onclick="filterCategory('rec')" id="btn-rec" class="nav-btn px-4 py-2 rounded-full text-sm font-semibold text-slate-400 hover:text-white hover:bg-slate-800 transition-all">
+                        Fan Game Rec
+                    </button>
+                </nav>
+
+                <!-- Tombol SOSMED / Menu Mobile -->
+                <div class="flex items-center space-x-3">
+                    <button onclick="scrollToRedaksi()" class="hidden sm:flex items-center space-x-2 bg-gradient-to-r from-brand-primary to-brand-secondary text-white px-4 py-2 rounded-lg font-semibold text-sm hover:opacity-90 transition-opacity shadow-lg shadow-brand-primary/20">
+                        <i data-lucide="send" class="w-4 h-4"></i>
+                        <span>Kirim Ide!</span>
+                    </button>
+                    
+                    <!-- Tombol Burger Menu untuk tampilan HP -->
+                    <button id="mobile-menu-btn" class="md:hidden text-slate-300 hover:text-white p-2" aria-label="Menu">
+                        <i data-lucide="menu" class="w-6 h-6"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dropdown Menu Mobile (Muncul pas di-klik di HP) -->
+        <div id="mobile-menu" class="hidden md:hidden bg-brand-card border-b border-slate-800 px-4 py-4 space-y-2">
+            <button onclick="filterCategory('all'); toggleMobileMenu()" class="w-full text-left block px-4 py-2.5 rounded-lg text-sm font-semibold text-white bg-brand-primary/20 border border-brand-primary/30">Semua Game</button>
+            <button onclick="filterCategory('berita'); toggleMobileMenu()" class="w-full text-left block px-4 py-2.5 rounded-lg text-sm font-semibold text-slate-300 hover:bg-slate-800">Berita Utama</button>
+            <button onclick="filterCategory('opini'); toggleMobileMenu()" class="w-full text-left block px-4 py-2.5 rounded-lg text-sm font-semibold text-slate-300 hover:bg-slate-800">Opini Saya</button>
+            <button onclick="filterCategory('prestasi'); toggleMobileMenu()" class="w-full text-left block px-4 py-2.5 rounded-lg text-sm font-semibold text-slate-300 hover:bg-slate-800">Prestasi Game</button>
+            <button onclick="filterCategory('rec'); toggleMobileMenu()" class="w-full text-left block px-4 py-2.5 rounded-lg text-sm font-semibold text-slate-300 hover:bg-slate-800">Fan Game Rec</button>
+            <button onclick="scrollToRedaksi(); toggleMobileMenu()" class="w-full text-center flex justify-center items-center space-x-2 bg-gradient-to-r from-brand-primary to-brand-secondary text-white py-2.5 rounded-lg font-semibold text-sm">
+                <i data-lucide="send" class="w-4 h-4"></i>
+                <span>Kirim Ide Gameplay!</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- ==================== MAIN CONTENT CONTAINER ==================== -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-12">
+
+        <!-- ==================== 2. HERO SECTION ==================== -->
+        <!-- Ini panggung utamanya! Berita ter-hot langsung disorot di sini -->
+        <section class="relative rounded-3xl overflow-hidden border border-slate-800 bg-brand-card/30 group">
+            <!-- Background gradient ornamen modern ala cyber-gaming -->
+            <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/60 to-transparent z-10"></div>
+            
+            <!-- Ornamen Dekoratif di Belakang -->
+            <div class="absolute -right-20 -top-20 w-80 h-80 bg-brand-primary/10 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="absolute -left-20 -bottom-20 w-80 h-80 bg-brand-secondary/10 rounded-full blur-3xl pointer-events-none"></div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 relative z-20 min-h-[450px] lg:min-h-[500px]">
+                
+                <!-- Sisi Gambar/Visual Menarik (Menggunakan SVG buatan sendiri yang keren!) -->
+                <div class="lg:col-span-7 flex items-center justify-center p-6 md:p-8 bg-gradient-to-br from-brand-primary/5 to-brand-secondary/5 border-b lg:border-b-0 lg:border-r border-slate-800">
+                    <div class="w-full max-w-md aspect-[16/10] bg-slate-900 rounded-2xl border border-slate-700/50 p-6 relative overflow-hidden flex flex-col justify-between shadow-2xl">
+                        <!-- Pola Grid Cyber -->
+                        <div class="absolute inset-0 bg-[linear-gradient(to_right,#1e293b_1px,transparent_1px),linear-gradient(to_bottom,#1e293b_1px,transparent_1px)] bg-[size:2rem_2rem] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_50%,#000_70%,transparent_100%)] opacity-30"></div>
+                        
+                        <!-- Header kartu mockup game -->
+                        <div class="flex justify-between items-center relative z-10">
+                            <span class="text-[10px] font-pixel bg-brand-primary text-white px-2 py-1 rounded">LV. 99</span>
+                            <span class="text-xs text-brand-secondary font-semibold">TOUHOU X POKÉMON</span>
+                        </div>
+
+                        <!-- Gambar Grafis SVG Pokemon Ball & YinYang ala Touhou -->
+                        <div class="my-auto flex justify-center items-center space-x-6 relative z-10 py-4">
+                            <!-- PokeBall Custom -->
+                            <svg class="w-20 h-20 drop-shadow-[0_0_15px_rgba(255,62,62,0.5)]" viewBox="0 0 100 100">
+                                <circle cx="50" cy="50" r="45" fill="#1e293b" stroke="#f1f5f9" stroke-width="6"/>
+                                <path d="M 8.5 50 A 41.5 41.5 0 0 1 91.5 50" fill="#ff3e3e" stroke="#f1f5f9" stroke-width="6"/>
+                                <circle cx="50" cy="50" r="16" fill="#1e293b"/>
+                                <circle cx="50" cy="50" r="10" fill="#f1f5f9"/>
+                            </svg>
+                            <!-- Yin Yang Custom (Touhou Reimu vibe) -->
+                            <svg class="w-20 h-20 drop-shadow-[0_0_15px_rgba(168,85,247,0.5)]" viewBox="0 0 100 100">
+                                <circle cx="50" cy="50" r="45" fill="#ffffff" stroke="#a855f7" stroke-width="6"/>
+                                <path d="M 50 5 A 45 45 0 0 1 50 95 A 22.5 22.5 0 0 1 50 50 A 22.5 22.5 0 0 0 50 5" fill="#a855f7"/>
+                                <circle cx="50" cy="27.5" r="7" fill="#a855f7"/>
+                                <circle cx="50" cy="72.5" r="7" fill="#ffffff"/>
+                            </svg>
+                        </div>
+
+                        <!-- Status bar game ala game RPG -->
+                        <div class="space-y-2 relative z-10">
+                            <div class="flex justify-between text-xs font-mono">
+                                <span>EPIC BOSS: SCARLET POKÉMON</span>
+                                <span>HP: 100%</span>
+                            </div>
+                            <div class="w-full bg-slate-800 rounded-full h-2">
+                                <div class="bg-gradient-to-r from-brand-primary to-brand-secondary h-2 rounded-full w-full"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Info Headline Berita -->
+                <div class="lg:col-span-5 flex flex-col justify-center p-6 md:p-8 lg:p-10 space-y-4">
+                    <div class="flex items-center space-x-2">
+                        <span class="bg-brand-primary/20 text-brand-primary border border-brand-primary/30 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">
+                            <i class="inline-block w-3 h-3 mr-1" data-lucide="zap"></i>Berita Utama
+                        </span>
+                        <span class="text-xs text-slate-400">26 Mei 2026</span>
+                    </div>
+
+                    <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white leading-tight">
+                        Ketika Danmaku Menembus Rumput Sinnoh: Eksperimen Crossover Paling Ambisius!
+                    </h1>
+                    
+                    <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+                        Analisis mendalam saya tentang bagaimana mekanik bullet-hell khas <span class="text-brand-secondary font-semibold">Touhou Project</span> berpadu epik dengan turn-based strategy khas <span class="text-brand-primary font-semibold">Pokémon</span> dalam sebuah rancangan game konsep bikinan sendiri.
+                    </p>
+
+                    <div class="pt-4 flex flex-wrap gap-4 items-center">
+                        <button onclick="bacaArtikel('hero')" class="bg-brand-primary text-white font-bold px-6 py-3 rounded-xl hover:bg-brand-primary/90 transition-all flex items-center space-x-2 group/btn glow-hover">
+                            <span>Baca Selengkapnya</span>
+                            <i data-lucide="arrow-right" class="w-4 h-4 transform group-hover/btn:translate-x-1 transition-transform"></i>
+                        </button>
+                        <span class="text-xs text-slate-400 font-mono flex items-center">
+                            <i data-lucide="clock" class="w-3.5 h-3.5 mr-1 text-brand-secondary"></i> 5 Menit Bacaan
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== AREA FILTER INFORMASI ==================== -->
+        <!-- Menunjukkan filter aktif agar user tahu kategori apa yang sedang ia lihat -->
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center border-b border-slate-800 pb-4 space-y-4 sm:space-y-0">
+            <div>
+                <h2 class="text-2xl font-extrabold text-white flex items-center space-x-2">
+                    <span class="w-2.5 h-6 bg-brand-primary rounded-full block"></span>
+                    <span id="kategori-judul">Arsip Tulisan Gamer</span>
+                </h2>
+                <p class="text-slate-400 text-sm mt-1">Daftar tulisan jurnalistik seputar game kegemaran saya.</p>
+            </div>
+            
+            <div class="text-xs font-mono text-slate-500 bg-slate-900 px-3 py-1.5 rounded-lg border border-slate-800">
+                TOTAL POSTINGAN: <span id="total-posts" class="text-brand-primary font-bold">5</span>
+            </div>
+        </div>
+
+        <!-- ==================== 3. GRID ARTIKEL ==================== -->
+        <!-- Area tempat menampung kartu berita (news cards) -->
+        <section id="artikel-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 transition-all duration-300">
+            <!-- Kartu Artikel akan dirender otomatis lewat JavaScript di bawah! -->
+        </section>
+
+        <!-- ==================== 4. POJOK REDAKSI (CALL TO ACTION) ==================== -->
+        <!-- Area interaktif agar pengunjung bisa berbagi info gameplay mereka langsung ke kamu -->
+        <section id="pojok-redaksi" class="relative rounded-3xl overflow-hidden border border-brand-primary/20 bg-gradient-to-br from-brand-card to-slate-950 p-8 sm:p-10 md:p-12 shadow-2xl">
+            <!-- Background Ornamen Silang Cyber -->
+            <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-brand-secondary/10 via-transparent to-transparent opacity-60"></div>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center relative z-10">
+                
+                <!-- Teks Ajakan -->
+                <div class="lg:col-span-6 space-y-4">
+                    <span class="bg-brand-secondary/20 text-brand-secondary border border-brand-secondary/30 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">
+                        POJOK REDAKSI JURNALIS
+                    </span>
+                    <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white leading-tight">
+                        Ada Berita Gameplay Menarik? Kirimkan ke Saya!
+                    </h2>
+                    <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+                        Sebagai bagian dari Ekstrakurikuler Jurnalistik, saya berkomitmen untuk meliput momen-momen legendaris para gamer di sekolah kita. <br>
+                        <strong class="text-brand-primary">Punya tangkapan layar legendaris atau tebasan bos terberat?</strong> Tulis di samping dan biarkan dunia tahu kehebatanmu!
+                    </p>
+                    
+                    <div class="pt-4 flex flex-wrap gap-4 text-xs font-mono text-slate-400">
+                        <span class="flex items-center"><i data-lucide="check-circle" class="w-4 h-4 mr-1 text-green-500"></i> Terbit dalam 24 Jam</span>
+                        <span class="flex items-center"><i data-lucide="check-circle" class="w-4 h-4 mr-1 text-green-500"></i> Kredit Nama Penulis</span>
+                    </div>
+                </div>
+
+                <!-- Formulir Interaktif -->
+                <div class="lg:col-span-6 bg-slate-900/80 p-6 sm:p-8 rounded-2xl border border-slate-800 backdrop-blur-sm">
+                    <form id="form-redaksi" class="space-y-4" onsubmit="handleFormSubmit(event)">
+                        
+                        <!-- Input Nama -->
+                        <div>
+                            <label class="block text-xs font-mono text-slate-400 uppercase tracking-wider mb-2" for="nama">Nama Gamer / Trainer</label>
+                            <input type="text" id="nama" required placeholder="Contoh: Red_Sinnoh_99" class="w-full bg-slate-800/80 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-brand-primary transition-colors">
+                        </div>
+
+                        <!-- Input Judul Game & Kejadian -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-mono text-slate-400 uppercase tracking-wider mb-2" for="game">Nama Game</label>
+                                <input type="text" id="game" required placeholder="Contoh: Pokémon Emerald" class="w-full bg-slate-800/80 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-brand-primary transition-colors">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-mono text-slate-400 uppercase tracking-wider mb-2" for="kategori-input">Kategori</label>
+                                <select id="kategori-input" class="w-full bg-slate-800/80 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-brand-primary transition-colors">
+                                    <option value="Berita Utama">Berita Utama</option>
+                                    <option value="Opini Saya">Opini Game</option>
+                                    <option value="Prestasi Game">Prestasi Epic</option>
+                                    <option value="Fan Game Rec">Rekomendasi</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Textarea Detail Gameplay -->
+                        <div>
+                            <label class="block text-xs font-mono text-slate-400 uppercase tracking-wider mb-2" for="berita-teks">Ceritakan Gameplay Serumu!</label>
+                            <textarea id="berita-teks" required rows="3" placeholder="Saya berhasil menamatkan Gym Leader ke-8 hanya dengan satu Magikarp..." class="w-full bg-slate-800/80 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-brand-primary transition-colors"></textarea>
+                        </div>
+
+                        <!-- Tombol Kirim -->
+                        <button type="submit" class="w-full bg-gradient-to-r from-brand-primary to-brand-secondary text-white font-bold py-3.5 px-4 rounded-xl hover:opacity-90 transition-opacity flex items-center justify-center space-x-2 glow-hover-purple">
+                            <i data-lucide="send" class="w-4 h-4"></i>
+                            <span>Laporkan Gameplay Saya!</span>
+                        </button>
+                    </form>
+
+                    <!-- Notifikasi sukses setelah submit, disembunyikan secara default -->
+                    <div id="sukses-notif" class="hidden text-center py-6 space-y-4">
+                        <div class="inline-flex p-3 bg-green-500/20 text-green-500 rounded-full">
+                            <i data-lucide="check-circle" class="w-10 h-10"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-white">Laporan Berhasil Diterima!</h3>
+                        <p class="text-sm text-slate-400">
+                            Terima kasih, <span id="penerima-nama" class="font-bold text-brand-primary">Trainer</span>! Berita epic-mu di game <span id="penerima-game" class="font-bold text-brand-secondary"></span> telah masuk ke radar redaksi jurnalistik saya. Saya akan segera melakukan review dan menerbitkannya!
+                        </p>
+                        <button onclick="resetForm()" class="text-xs text-brand-primary font-mono hover:underline">
+                            Kirim Berita Gameplay Lainnya
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ==================== MODAL BACA ARTIKEL ==================== -->
+    <!-- Modal interaktif untuk membaca artikel secara lengkap -->
+    <div id="modal-artikel" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm hidden">
+        <div class="bg-brand-card w-full max-w-2xl rounded-2xl border border-slate-800 max-h-[90vh] overflow-y-auto flex flex-col">
+            <!-- Bagian Atas Modal -->
+            <div class="p-6 border-b border-slate-800 flex justify-between items-center bg-slate-900/50">
+                <div class="flex items-center space-x-2">
+                    <span id="modal-kategori" class="bg-brand-primary/20 text-brand-primary text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase">KATEGORI</span>
+                    <span id="modal-tanggal" class="text-xs text-slate-400">Tanggal</span>
+                </div>
+                <button onclick="tutupModal()" class="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800 transition-colors">
+                    <i data-lucide="x" class="w-6 h-6"></i>
+                </button>
+            </div>
+            
+            <!-- Bagian Isi Artikel -->
+            <div class="p-6 sm:p-8 space-y-4">
+                <h2 id="modal-judul" class="text-2xl sm:text-3xl font-extrabold text-white leading-tight">Judul Artikel</h2>
+                <div id="modal-visual" class="w-full aspect-video rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-center p-4">
+                    <!-- Isinya visual SVG dinamis yang disesuaikan saat di-render -->
+                </div>
+                <div id="modal-konten" class="text-slate-300 text-sm sm:text-base space-y-4 leading-relaxed">
+                    <!-- Konten tulisan lengkap artikel -->
+                </div>
+            </div>
+
+            <!-- Bagian Bawah Modal -->
+            <div class="p-6 border-t border-slate-800 bg-slate-900/50 flex justify-between items-center">
+                <span class="text-xs text-slate-500 font-mono">Ekstrakurikuler Jurnalistik - GG_JOURNAL</span>
+                <button onclick="tutupModal()" class="bg-slate-800 text-white hover:bg-slate-700 font-semibold px-4 py-2 rounded-lg text-sm transition-colors">
+                    Tutup Bacaan
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== FOOTER PORTAL ==================== -->
+    <footer class="bg-slate-950 border-t border-slate-900 py-10 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center gap-6">
+            <div class="flex items-center space-x-3">
+                <div class="bg-brand-secondary p-1.5 rounded text-white">
+                    <i data-lucide="globe" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <span class="font-pixel text-[10px] text-brand-secondary block tracking-widest">GG_JOURNAL v1.0</span>
+                    <span class="text-xs text-slate-400">&copy; 2026. Dibuat dengan cinta untuk Jurnalistik & Dunia Game.</span>
+                </div>
+            </div>
+
+            <div class="flex items-center space-x-4 text-xs font-mono text-slate-500">
+                <span>Touhou Project</span>
+                <span class="text-slate-700">•</span>
+                <span>Pokémon Master</span>
+                <span class="text-slate-700">•</span>
+                <span>Informatika Jurnalistik</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ==================== JAVASCRIPT LOGIC ==================== -->
+    <script>
+        // HALO ADIK-ADIK INFORMATIKA!
+        // Di sini kita menulis "Otak" atau Logika di balik portal game interaktif kita.
+        // Kita simpan database tulisan kita di dalam array Object JavaScript.
+
+        const DATABASE_ARTIKEL = [
+            {
+                id: 'all_pokemon',
+                kategori_id: 'berita',
+                kategori_nama: 'Berita Utama',
+                warna: 'brand-primary',
+                tanggal: '25 Mei 2026',
+                judul: 'Pokémon Master Cup Surabaya: Taktik Trick Room Saya yang Meraih Top 8!',
+                ringkasan: 'Sebuah ulasan jurnalisme game mengenai turnamen regional kemarin. Bagaimana strategi tak terduga Dusclops & Torkoal mengobrak-abrik meta game saat ini.',
+                bacaan_lengkap: `
+                    <p>Halo sobat gamer! Kembali lagi di sudut jurnalistik saya. Sebagai peserta turnamen sekaligus jurnalis sekolah, saya ingin membagikan analisis taktis langsung dari arena pertarungan Pokémon Master Cup Surabaya yang sangat menegangkan.</p>
+                    <p>Banyak pemain mengandalkan kecepatan tinggi seperti Dragapult atau Regieleki di meta saat ini. Namun, di laboratorium Informatika, saya belajar bahwa membalikkan keadaan seringkali adalah strategi terbaik. Saya merancang tim bersinergi tinggi dengan mengandalkan mekanik <strong>Trick Room</strong>.</p>
+                    <p>Kunci kesuksesan saya berada pada <strong>Dusclops</strong> yang memegang Eviolite sebagai setter utama, dipadukan dengan <strong>Torkoal</strong> yang membawa Choice Specs untuk semburan Eruption matahari yang sangat membara. Dengan membalik kecepatan, Pokémon terlambat kami justru menyerang pertama kali, melibas musuh sebelum mereka sempat bereaksi!</p>
+                `,
+                ikon_svg: `
+                    <svg class="w-24 h-24 text-brand-primary" viewBox="0 0 100 100" fill="currentColor">
+                        <circle cx="50" cy="50" r="40" fill="none" stroke="#ff3e3e" stroke-width="8"/>
+                        <circle cx="50" cy="50" r="15" fill="#ff3e3e"/>
+                        <line x1="10" y1="50" x2="90" y2="50" stroke="#ff3e3e" stroke-width="8"/>
+                    </svg>
+                `
+            },
+            {
+                id: 'touhou_lunatic',
+                kategori_id: 'prestasi',
+                kategori_nama: 'Prestasi Game',
+                warna: 'brand-secondary',
+                tanggal: '22 Mei 2026',
+                judul: 'Tembus 1CC di Touhou 7: Perfect Cherry Blossom Mode Lunatic!',
+                ringkasan: 'Catatan rekor pribadi legendaris. 1-Credit Clear tanpa mengulang sama sekali di tingkat kesulitan tertinggi game bullet-hell tersulit di dunia.',
+                bacaan_lengkap: `
+                    <p>Bagi komunitas game retro dan indie, kata "Lunatic" di game Touhou Project melambangkan dinding rintangan yang hampir mustahil dilewati manusia biasa. Namun sebagai *Touhou Player* yang melatih fokus dan koordinasi mata setiap hari, saya berhasil menaklukkannya!</p>
+                    <p>Menggunakan karakter <strong>Sakuya Izayoi (Type-A)</strong>, kunci keberhasilan 1CC (1-Credit Clear) ini adalah manajemen resource bom yang super ketat dan kemampuan membaca celah mikroskopis di tengah lautan peluru (danmaku) yang menutupi layar.</p>
+                    <p>Saya menuliskan artikel ini sebagai penyemangat bagi teman-teman di sekolah: Jika fokus kita terasah dan kita pantang menyerah menghadapi ratusan kegagalan, tidak ada pola peluru kehidupan yang tidak bisa kita lewati!</p>
+                `,
+                ikon_svg: `
+                    <svg class="w-24 h-24 text-brand-secondary" viewBox="0 0 100 100" fill="currentColor">
+                        <path d="M50 15 L80 85 L20 85 Z" fill="none" stroke="#a855f7" stroke-width="6"/>
+                        <circle cx="50" cy="55" r="18" fill="#a855f7"/>
+                    </svg>
+                `
+            },
+            {
+                id: 'opini_jurnalistik',
+                kategori_id: 'opini',
+                kategori_nama: 'Opini Saya',
+                warna: 'brand-accent',
+                tanggal: '18 Mei 2026',
+                judul: 'Mengapa Storytelling di Dunia Game Lebih Kuat Dibandingkan Media Konvensional?',
+                ringkasan: 'Perspektif dari kacamata anggota ekstrakurikuler Jurnalistik. Membahas bagaimana interaktivitas game mengubah cara manusia memahami suatu cerita.',
+                bacaan_lengkap: `
+                    <p>Sebagai jurnalis, saya sering mengkaji berbagai media berita dan novel. Namun, tidak ada kekuatan narasi yang begitu mengikat secara emosional selain yang dihadirkan oleh sebuah video game berkualitas.</p>
+                    <p>Dalam game, kita tidak sekadar menonton tokoh utama mengambil keputusan sulit; <strong>kita yang mengambil keputusan tersebut</strong>. Ketika karakter utama melakukan pengorbanan, rasa bersalah dan emosi yang timbul terasa begitu nyata karena keterlibatan aktif kita.</p>
+                    <p>Game modern seperti Pokémon Scarlet/Violet dengan cerita "Area Zero"-nya membuktikan bahwa game mampu mendalami psikologis persahabatan dengan cara yang jauh lebih interaktif dibanding buku pelajaran sekolah biasa.</p>
+                `,
+                ikon_svg: `
+                    <svg class="w-24 h-24 text-blue-500" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="6">
+                        <path d="M20 25 h60 v50 h-60 z M20 40 h60 M35 55 h30 M35 65 h20" stroke-linecap="round"/>
+                    </svg>
+                `
+            },
+            {
+                id: 'fangame_rec_pokemon',
+                kategori_id: 'rec',
+                kategori_nama: 'Fan Game Rec',
+                warna: 'brand-accent',
+                tanggal: '15 Mei 2026',
+                judul: 'Review Pokémon Uranium: Mahakarya Buatan Fans yang Wajib Kamu Mainkan!',
+                ringkasan: 'Sebuah rekomendasi game buatan komunitas fans yang menghadirkan wilayah baru Tandor, tipe elemen Nuklir yang unik, serta jalinan kisah yang sangat matang.',
+                bacaan_lengkap: `
+                    <p>Jika kamu mengira game resmi Pokémon sudah mulai membosankan, maka dunia fan game akan membuka matamu lebar-lebar. Rekomendasi utama saya minggu ini jatuh pada <strong>Pokémon Uranium</strong>.</p>
+                    <p>Dikembangkan selama lebih dari 9 tahun oleh tim kecil yang penuh dedikasi, game ini menghadirkan 150+ spesies Pokémon baru buatan fans (Fakemon) serta tipe elemen baru yang radikal: <strong>Nuclear Type</strong>.</p>
+                    <p>Sebagai siswa Informatika, saya sangat mengagumi bagaimana engine RPG Maker XP bisa dimodifikasi sedemikian rupa hingga menyajikan antarmuka pertarungan yang mulus dan sistem online trading yang bekerja tanpa hambatan. Game ini adalah contoh nyata bagaimana hobi pemrograman bisa menghasilkan karya seni luar biasa!</p>
+                `,
+                ikon_svg: `
+                    <svg class="w-24 h-24 text-green-500" viewBox="0 0 100 100" fill="currentColor">
+                        <circle cx="50" cy="50" r="40" fill="none" stroke="#22c55e" stroke-width="6"/>
+                        <path d="M50 15 L50 40 M25 70 L45 55 M75 70 L55 55" stroke="#22c55e" stroke-width="8" stroke-linecap="round"/>
+                        <circle cx="50" cy="50" r="8" fill="#22c55e"/>
+                    </svg>
+                `
+            },
+            {
+                id: 'hero',
+                kategori_id: 'berita',
+                kategori_nama: 'Berita Utama',
+                warna: 'brand-primary',
+                tanggal: '26 Mei 2026',
+                judul: 'Ketika Danmaku Menembus Rumput Sinnoh: Eksperimen Crossover Paling Ambisius!',
+                ringkasan: 'Bagaimana jadinya jika mekanik bullet-hell khas Touhou Project dipadukan dengan pertarungan taktis Pokemon?',
+                bacaan_lengkap: `
+                    <p>Ini adalah konsep crossover impian saya! Bayangkan kamu sedang menjelajahi rumput Sinnoh mencari Pokémon legendaris, namun alih-alih bertarung dengan turn-based statis biasa, Pokémon liar tersebut mulai menembakkan jaring pola peluru (danmaku) mistis di layar HP atau konsolmu!</p>
+                    <p>Trainer dipaksa menggerakkan karakternya secara lincah dalam format real-time 2D grid untuk menghindari serangan elemen (seperti semburan api Charizard atau daun tajam Decidueye) sebelum melempar Pokéball di celah tersulit pola peluru tersebut.</p>
+                    <p>Eksperimen desain game semacam ini melatih imajinasi arsitektur perangkat lunak kita di kelas Informatika, membuktikan bahwa batas dalam membuat game hanyalah imajinasi kita sendiri!</p>
+                `,
+                ikon_svg: `
+                    <svg class="w-24 h-24 text-brand-secondary" viewBox="0 0 100 100">
+                        <circle cx="50" cy="50" r="20" fill="#a855f7" opacity="0.4"/>
+                        <circle cx="50" cy="50" r="10" fill="#ff3e3e"/>
+                        <circle cx="50" cy="15" r="6" fill="#22c55e"/>
+                        <circle cx="50" cy="85" r="6" fill="#22c55e"/>
+                        <circle cx="15" cy="50" r="6" fill="#3b82f6"/>
+                        <circle cx="85" cy="50" r="6" fill="#3b82f6"/>
+                    </svg>
+                `
+            }
+        ];
+
+        // Jalankan inisialisasi ikon Lucide dan rendering artikel saat halaman dimuat
+        window.addEventListener('DOMContentLoaded', () => {
+            renderArtikel('all');
+            lucide.createIcons();
+            
+            // Konfigurasi aksi buka-tutup menu di HP
+            const mobileBtn = document.getElementById('mobile-menu-btn');
+            const mobileMenu = document.getElementById('mobile-menu');
+            
+            mobileBtn.addEventListener('click', () => {
+                mobileMenu.classList.toggle('hidden');
+            });
+        });
+
+        // ==================== RENDER KARTU ARTIKEL DENGAN JAVASCRIPT ====================
+        // Fungsi ini akan mengambil data dari array DATABASE_ARTIKEL, lalu menyulapnya jadi HTML kece
+        function renderArtikel(kategoriFilter) {
+            const container = document.getElementById('artikel-grid');
+            container.innerHTML = ''; // Bersihkan kontainer sebelum merender yang baru
+
+            // Saring artikel berdasarkan kategori yang dipilih user
+            const dataSaringan = kategoriFilter === 'all' 
+                ? DATABASE_ARTIKEL.filter(item => item.id !== 'hero') // Hilangkan duplikasi hero di grid
+                : DATABASE_ARTIKEL.filter(item => item.kategori_id === kategoriFilter && item.id !== 'hero');
+
+            // Update statistik total tulisan di pojok atas filter
+            document.getElementById('total-posts').innerText = dataSaringan.length;
+
+            if (dataSaringan.length === 0) {
+                // Jika belum ada artikel di kategori itu, tunjukkan pesan asyik ini
+                container.innerHTML = `
+                    <div class="col-span-full text-center py-12 bg-slate-900/40 rounded-2xl border border-slate-800">
+                        <i data-lucide="folder-open" class="w-12 h-12 text-slate-500 mx-auto mb-3"></i>
+                        <p class="text-slate-400 font-semibold">Kategori ini masih kosong nih, yuk kirim ide gameplay kamu biar kita isi!</p>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            // Mulai looping data untuk membuat kartu HTML dinamis
+            dataSaringan.forEach(artikel => {
+                // Tentukan warna border glow sesuai kategorinya biar estetik gamer banget
+                const shadowClass = artikel.kategori_id === 'berita' ? 'hover:shadow-[0_0_15px_rgba(255,62,62,0.25)]' :
+                                    artikel.kategori_id === 'prestasi' ? 'hover:shadow-[0_0_15px_rgba(168,85,247,0.25)]' :
+                                    'hover:shadow-[0_0_15px_rgba(59,130,246,0.25)]';
+
+                const borderClass = artikel.kategori_id === 'berita' ? 'hover:border-brand-primary/40' :
+                                    artikel.kategori_id === 'prestasi' ? 'hover:border-brand-secondary/40' :
+                                    'hover:border-blue-500/40';
+
+                const cardHtml = `
+                    <article class="bg-brand-card/50 rounded-2xl border border-slate-800 p-5 flex flex-col justify-between transition-all duration-300 transform hover:-translate-y-1.5 ${shadowClass} ${borderClass}">
+                        <div class="space-y-4">
+                            <!-- Thumbnail Visual / Ikon representasi tulisan -->
+                            <div class="w-full h-44 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-center p-4 relative overflow-hidden">
+                                <div class="absolute inset-0 bg-gradient-to-t from-slate-950/20 to-transparent"></div>
+                                ${artikel.ikon_svg}
+                            </div>
+
+                            <!-- Metadata info -->
+                            <div class="flex items-center justify-between text-xs">
+                                <span class="bg-slate-800 text-slate-300 font-bold px-2.5 py-0.5 rounded-full uppercase text-[10px] tracking-wider">${artikel.kategori_nama}</span>
+                                <span class="text-slate-500 font-mono">${artikel.tanggal}</span>
+                            </div>
+
+                            <!-- Judul dan Ringkasan -->
+                            <div class="space-y-2">
+                                <h3 class="font-extrabold text-lg text-white group-hover:text-brand-primary transition-colors leading-snug line-clamp-2">
+                                    ${artikel.judul}
+                                </h3>
+                                <p class="text-slate-400 text-xs sm:text-sm line-clamp-3 leading-relaxed">
+                                    ${artikel.ringkasan}
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Tombol Aksi di Bawah Kartu -->
+                        <div class="pt-5 mt-4 border-t border-slate-800/80 flex justify-between items-center">
+                            <button onclick="bacaArtikel('${artikel.id}')" class="text-xs font-bold text-brand-primary hover:text-white flex items-center space-x-1 group/link">
+                                <span>Mulai Baca</span>
+                                <i data-lucide="chevron-right" class="w-3.5 h-3.5 transform group-hover/link:translate-x-1 transition-transform"></i>
+                            </button>
+                            <span class="text-[10px] font-mono text-slate-500">Oleh: Jurnalis GG</span>
+                        </div>
+                    </article>
+                `;
+                container.innerHTML += cardHtml;
+            });
+
+            // Refresh kembali ikon Lucide agar ikon yang baru dirender muncul
+            lucide.createIcons();
+        }
+
+        // ==================== FUNGSI FILTER KATEGORI ====================
+        function filterCategory(kategoriId) {
+            // Ubah gaya tombol navigasi yang sedang aktif agar user tahu posisi mereka
+            const buttons = document.querySelectorAll('.nav-btn');
+            buttons.forEach(btn => {
+                btn.classList.remove('text-white', 'bg-brand-primary/20', 'border-brand-primary/30', 'border');
+                btn.classList.add('text-slate-400', 'hover:text-white', 'hover:bg-slate-800');
+            });
+
+            // Aktifkan styling tombol aktif yang baru
+            const activeBtn = document.getElementById(`btn-${kategoriId}`);
+            if (activeBtn) {
+                activeBtn.classList.remove('text-slate-400', 'hover:text-white', 'hover:bg-slate-800');
+                activeBtn.classList.add('text-white', 'bg-brand-primary/20', 'border-brand-primary/30', 'border');
+            }
+
+            // Ubah judul judul kategori
+            const judulMapping = {
+                'all': 'Arsip Tulisan Gamer',
+                'berita': 'Kumpulan Berita Utama',
+                'opini': 'Opini & Pemikiran Game',
+                'prestasi': 'Papan Prestasi Game',
+                'rec': 'Rekomendasi Fan Game Pilihan'
+            };
+            document.getElementById('kategori-judul').innerText = judulMapping[kategoriId] || 'Arsip Tulisan Gamer';
+
+            // Panggil kembali fungsi render dengan kategori tersaring
+            renderArtikel(kategoriId);
+        }
+
+        // ==================== FUNGSI MODAL BACA LENGKAP ====================
+        function bacaArtikel(id) {
+            const artikel = DATABASE_ARTIKEL.find(item => item.id === id);
+            if (!artikel) return;
+
+            document.getElementById('modal-kategori').innerText = artikel.kategori_nama;
+            document.getElementById('modal-tanggal').innerText = artikel.tanggal;
+            document.getElementById('modal-judul').innerText = artikel.judul;
+            document.getElementById('modal-konten').innerHTML = artikel.bacaan_lengkap;
+            document.getElementById('modal-visual').innerHTML = artikel.ikon_svg;
+
+            // Warnai badge kategori di dalam modal sesuai kodenya
+            const badge = document.getElementById('modal-kategori');
+            badge.className = "text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase ";
+            if (artikel.kategori_id === 'berita') {
+                badge.className += "bg-brand-primary/20 text-brand-primary border border-brand-primary/30";
+            } else if (artikel.kategori_id === 'prestasi') {
+                badge.className += "bg-brand-secondary/20 text-brand-secondary border border-brand-secondary/30";
+            } else {
+                badge.className += "bg-blue-500/20 text-blue-400 border border-blue-500/30";
+            }
+
+            // Tampilkan modal secara elegan dengan transisi
+            const modal = document.getElementById('modal-artikel');
+            modal.classList.remove('hidden');
+            document.body.style.overflow = 'hidden'; // Kunci scroll layar utama
+        }
+
+        function tutupModal() {
+            const modal = document.getElementById('modal-artikel');
+            modal.classList.add('hidden');
+            document.body.style.overflow = ''; // Aktifkan kembali scroll layar utama
+        }
+
+        // ==================== FUNGSI INTERAKTIF FORM SUBMIT ====================
+        function handleFormSubmit(event) {
+            event.preventDefault(); // Mencegah reload halaman secara default browser
+
+            const namaInput = document.getElementById('nama').value;
+            const gameInput = document.getElementById('game').value;
+            const kategoriInput = document.getElementById('kategori-input').value;
+            const beritaTeks = document.getElementById('berita-teks').value;
+
+            // Di laboratorium Informatika, kita simulasikan penyimpanan ke database lokal kita secara real-time!
+            // Kita buat ID unik acak
+            const newId = 'user_post_' + Date.now();
+            
+            // Format tanggal saat ini
+            const options = { year: 'numeric', month: 'short', day: 'numeric' };
+            const hariIni = new Date().toLocaleDateString('id-ID', options);
+
+            // Tentukan ikon svg generic keren untuk kiriman user
+            const userIcon = `
+                <svg class="w-20 h-20 text-brand-primary" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="6">
+                    <circle cx="50" cy="50" r="40" stroke="#ff3e3e"/>
+                    <path d="M30 40 l15 15 l25-25" stroke="#ff3e3e" stroke-linecap="round"/>
+                </svg>
+            `;
+
+            // Buat objek artikel baru
+            const postinganBaru = {
+                id: newId,
+                kategori_id: kategoriInput === 'Berita Utama' ? 'berita' : 
+                             kategoriInput === 'Opini Game' ? 'opini' : 
+                             kategoriInput === 'Prestasi Epic' ? 'prestasi' : 'rec',
+                kategori_nama: kategoriInput,
+                warna: 'brand-primary',
+                tanggal: hariIni,
+                judul: `Laporan Gamer: ${gameInput} - Oleh ${namaInput}!`,
+                ringkasan: beritaTeks.substring(0, 150) + '...',
+                bacaan_lengkap: `
+                    <p><strong>Laporan Berita dari Trainer/Gamer:</strong> ${namaInput}</p>
+                    <p><strong>Game Terkait:</strong> ${gameInput}</p>
+                    <hr class="border-slate-800 my-4" />
+                    <p>${beritaTeks}</p>
+                    <p class="text-xs text-slate-400 italic mt-6">Tulisan ini dikirimkan langsung oleh pembaca setia portal GG_JOURNAL melalui Pojok Redaksi.</p>
+                `,
+                ikon_svg: userIcon
+            };
+
+            // Masukkan ke urutan teratas database artikel kita agar langsung muncul paling awal!
+            DATABASE_ARTIKEL.unshift(postinganBaru);
+
+            // Update nama dan game di notifikasi sukses
+            document.getElementById('penerima-nama').innerText = namaInput;
+            document.getElementById('penerima-game').innerText = gameInput;
+
+            // Sembunyikan form dan tampilkan pesan sukses
+            document.getElementById('form-redaksi').classList.add('hidden');
+            document.getElementById('sukses-notif').classList.remove('hidden');
+
+            // Render ulang grid artikel agar postingan baru langsung kelihatan instan!
+            renderArtikel('all');
+        }
+
+        // Kembalikan form ke kondisi awal jika ingin submit lagi
+        function resetForm() {
+            document.getElementById('form-redaksi').reset();
+            document.getElementById('form-redaksi').classList.remove('hidden');
+            document.getElementById('sukses-notif').classList.add('hidden');
+        }
+
+        // Pembantu navigasi halus untuk lompat ke section Pojok Redaksi
+        function scrollToRedaksi() {
+            document.getElementById('pojok-redaksi').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function toggleMobileMenu() {
+            document.getElementById('mobile-menu').classList.add('hidden');
+        }
+    </script>
+</body>
+</html>
